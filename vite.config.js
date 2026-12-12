@@ -4,10 +4,10 @@ export default defineConfig({
   base: './',
   server: {
     port: 3000,
-    open: true
+    open: false
   },
   build: {
     outDir: 'dist',
-    sourcemap: true
+    rollupOptions: { input: ['index.html', 'orbit.html'] }
   }
 });

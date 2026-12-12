@@ -5,7 +5,6 @@
 export const PROFILE = {
   name: 'Abhinav Singh Yadav',
   tagline: 'CS Undergrad • Backend Engineer • Competitive Programmer',
-  phone: '+91-9935914765',
   email: 'abhinavsinghyadav17oct@gmail.com',
   linkedin: 'https://www.linkedin.com/in/abhinav-singh-yadav-7a6424344/',
   github: 'https://github.com/higgsboson1710',
@@ -14,12 +13,12 @@ export const PROFILE = {
 };
 
 export const ABOUT = {
-  bio: `I'm a Computer Science undergrad at BIT Mesra with an 8.96 CGPA, driven by a passion for building efficient backend systems and solving complex algorithmic problems. With 750+ problems solved across platforms and a track record in international competitions, I bring a unique blend of engineering precision and competitive problem-solving to everything I build.`,
+  bio: `I'm a Computer Science undergrad at BIT Mesra with an 8.94 CGPA, driven by a passion for building efficient backend systems and solving complex algorithmic problems. With 1,000+ problems solved across platforms and a track record in international competitions, I bring a unique blend of engineering precision and competitive problem-solving to everything I build.`,
   highlights: [
-    '🎓 B.Tech CSE @ BIT Mesra — 8.96 CGPA',
+    '🎓 B.Tech CSE @ BIT Mesra — 8.94 CGPA',
     '🏆 Global Rank 62 in Reply Hack The Code 2025',
-    '💻 750+ Problems Solved across platforms',
-    '⚡ LeetCode Rating: 1750+ | CodeChef: 3★ (1601)',
+    '💻 1,000+ Problems Solved across platforms',
+    '⚡ LeetCode Rating: 11,000+ | CodeChef: 3★ (1601)',
     '🔧 FastAPI & ML Pipeline Architect',
   ],
 };
@@ -29,7 +28,7 @@ export const EDUCATION = [
     institution: 'Birla Institute of Technology, Mesra',
     degree: 'B.Tech in Computer Science and Engineering',
     period: '2024 – 2028',
-    score: 'CGPA: 8.96',
+    score: 'CGPA: 8.94',
     location: 'Ranchi, Jharkhand',
   },
   {
@@ -43,9 +42,9 @@ export const EDUCATION = [
 
 export const SKILLS = {
   languages: ['C', 'C++', 'Python'],
-  backend: ['FastAPI', 'REST APIs', 'Pydantic v2'],
-  libraries: ['NumPy', 'Pandas', 'scikit-learn', 'Matplotlib', 'Seaborn', 'MediaPipe'],
-  tools: ['Git', 'GitHub', 'Linux', 'Docker', 'SQL', 'SQLite', 'VS Code'],
+  backend: ['FastAPI', 'PostgreSQL', 'Redis', 'Pydantic v2'],
+  libraries: ['LangGraph', 'LangChain', 'TensorFlow', 'Hugging Face', 'NumPy', 'Pandas', 'scikit-learn', 'Matplotlib', 'Seaborn', 'MediaPipe'],
+  tools: ['Ollama', 'GitHub Actions', 'Git', 'GitHub', 'Linux', 'Docker', 'SQL', 'SQLite', 'VS Code'],
   coursework: [
     'Data Structures & Algorithms',
     'Database Management Systems',
@@ -56,6 +55,33 @@ export const SKILLS = {
 };
 
 export const PROJECTS = [
+  {
+    title: 'DisputeDesk',
+    tech: 'Python, LangGraph, FastAPI, PostgreSQL',
+    repo: 'procureyard-rider-agent',
+    bullets: [
+      'A rider reports a missing payout in a chat. The model extracts the claim. A separate rules engine checks the ledger and flags exceptions for human review.',
+      'I added idempotency checks to prevent duplicate payments. The agent passed 24 of 24 benchmark cases and all 19 tests.'
+    ]
+  },
+  {
+    title: 'VectorForge',
+    tech: 'C++, HNSW, PCA, Ollama',
+    repo: 'VectorForge',
+    bullets: [
+      'I built a graph index in C++ to search 768-dimensional embeddings, then projected the results into 3D so I could inspect which documents clustered together.',
+      'A local retrieval pipeline uses Ollama to compare semantic matches and evaluate the context passed to Llama 3.2.'
+    ]
+  },
+  {
+    title: 'RepoPilot',
+    tech: 'Python, LangChain, Pydantic, FastAPI',
+    repo: 'RepoPilot',
+    bullets: [
+      'Before suggesting a patch, RepoPilot traces Python syntax trees to show which files a change could affect. It sends only the relevant code to the model.',
+      'I keyed cached analysis by commit SHA and streamed progress over server-sent events. Dependencies are checked against Google OSV.'
+    ]
+  },
   {
     title: 'Real-Time Fall Detection & Response System',
     tech: 'Python, FastAPI, Twilio, MediaPipe',
@@ -84,6 +110,9 @@ export const PROJECTS = [
 ];
 
 export const ACHIEVEMENTS = [
+  { title: 'Amazon ML Summer School 2026', detail: 'Selected among 3,000 scholars from over 134,000 applicants.', icon: '◆' },
+  { title: 'inclusionAI / cuLA', detail: 'Co-authored 10 merged commits moving the Lightning Attention kernel to BHVK layout.', icon: '◇' },
+  { title: 'Goldman Sachs India Hackathon', detail: 'Rank 769 among 16,000+ participants in the CS track.', icon: '✧' },
   {
     title: 'Reply Hack The Code 2025',
     detail: 'Secured Global Rank 62 in an international 6-hour team competition combining algorithmic problem-solving and cybersecurity CTF challenges.',
@@ -113,16 +142,15 @@ export const ACHIEVEMENTS = [
 
 export const COMPETITIVE = {
   platforms: [
-    { name: 'LeetCode', rating: '1750+', solved: '500+', badge: '⚡' },
+    { name: 'LeetCode', rating: '11,000+', solved: '500+', badge: '⚡' },
     { name: 'CodeChef', rating: '1601 (3★)', solved: '150+', badge: '🍳' },
-    { name: 'Codeforces', rating: 'Active', solved: '100+', badge: '🏋️' },
+    { name: 'Codeforces', rating: 'Specialist', solved: '100+', badge: '🏋️' },
   ],
-  totalSolved: '750+',
+  totalSolved: '1,000+',
 };
 
 export const CONTACT = {
   email: 'abhinavsinghyadav17oct@gmail.com',
-  phone: '+91-9935914765',
   linkedin: 'https://www.linkedin.com/in/abhinav-singh-yadav-7a6424344/',
   github: 'https://github.com/higgsboson1710',
   message: "Let's build something extraordinary together. Whether it's a collaboration, an opportunity, or just a conversation about algorithms — I'm always up for it.",
@@ -222,44 +250,14 @@ export const PLANET_CONFIG = [
 // Chatbot Responses — Modern Rizz Mode
 // ═══════════════════════════════════════
 export const CHATBOT_RESPONSES = {
-  greetings: [
-    "Yo! Welcome to Abhinav's universe 🌌 What do you wanna know? I got ALL the tea ☕",
-    "Hey there, fellow traveler! You've entered the HiggsBoson1710 dimension. Ask me anything about Abhinav — this man is CRACKED 🔥",
-    "What's good! I'm Abhinav's AI homie. Let's talk about the man, the myth, the coder 💫",
-  ],
-  about: [
-    "Abhinav Singh Yadav? Oh, you mean the GOAT 🐐 CS Undergrad at BIT Mesra pulling an 8.96 CGPA while speedrunning 750+ coding problems. He doesn't just code — he ARCHITECTS systems. Built real-time fall detection, ML pipelines, patient management APIs... this man is built different. No cap. 💯",
-    "So here's the deal — Abhinav is a 2nd year CS student at BIT Mesra, one of India's top tech institutes. 8.96 CGPA. 750+ problems solved. Global-level competitive programmer. And he builds actual production-ready backend systems. He's basically a main character. 🎬",
-  ],
-  skills: [
-    "Bro is STACKED 💪 Languages? C, C++, Python — the holy trinity. Backend? FastAPI with Pydantic v2 — he writes APIs that are clean AF. ML? NumPy, Pandas, scikit-learn, MediaPipe. Tools? Git, Docker, Linux, SQL. He's basically a Swiss Army knife of tech. 🔧",
-    "Let me break it down for you:\n🐍 Python — his weapon of choice\n⚡ FastAPI — backend beast mode\n🧠 ML Stack — scikit-learn, NumPy, Pandas\n🐧 Linux + Docker + Git — DevOps ready\nDude's coursework includes DSA, OS, DBMS, Cryptography... he's not playing around. 📚",
-  ],
-  projects: [
-    "His projects hit DIFFERENT 🎯\n\n1️⃣ Fall Detection System — Computer vision pipeline tracking 33 skeletal landmarks at 30+ FPS. Sub-200ms latency. 99% alert reliability. Auto-calls emergency via Twilio in under 10 seconds. That's LIVES SAVED.\n\n2️⃣ Insurance Premium Predictor — Full ML pipeline with FastAPI backend + Streamlit frontend.\n\n3️⃣ Patient Management API — Clean CRUD with Pydantic v2 validation.\n\nThis man builds things that MATTER. 🏗️",
-    "OK so Abhinav doesn't just do toy projects. His Fall Detection System? It tracks your SKELETON in real-time and calls for help if you fall. 33 landmarks, 30 FPS, sub-200ms latency. He also built an Insurance Premium Predictor with ML and a Patient Management API. Production-grade stuff, not tutorial copypaste. 💎",
-  ],
-  achievements: [
-    "WHERE DO I EVEN START 🏆\n\n🌍 Global Rank 62 — Reply Hack The Code 2025 (international!)\n🏅 IICPC Codefest 2026 — Top performer among 13,000+\n🎯 INSOMNIA @ IIT Roorkee — Top 30%\n⚡ LeetCode — Rank 2,710 out of 37k+\n🔥 CodeChef — Global Rank 530\n\nThis man COLLECTS ranks like infinity stones 💎",
-    "Achievement unlocked: ALL OF THEM 🎮\n\nReply Hack The Code 2025? Global Rank 62. IICPC Codefest among 13K+ people? Check. IIT Roorkee INSOMNIA? Top 30%. LeetCode weekly? Rank 2,710 out of 37K. CodeChef? Rank 530 globally. Codeforces? Rank 4,357. He's basically speedrunning the leaderboards. 🚀",
-  ],
-  education: [
-    "📚 Currently pursuing B.Tech in CSE at Birla Institute of Technology, Mesra — one of India's premier tech institutes. Running a 8.96 CGPA which is absolutely ELITE.\n\nBefore that? GD Global School — 95.4% in Class XII and 95.8% in Class X. This man was scoring 95+ before college even started. The consistency is unreal. 📈",
-  ],
-  competitive: [
-    "Competitive programming is where Abhinav goes ULTRA INSTINCT 🔥\n\n⚡ LeetCode: 1750+ Rating, 500+ problems\n🍳 CodeChef: 3-Star (1601 rating), Global Rank 530\n🏋️ Codeforces: Active competitor, Rank 4,357\n\n750+ total problems solved across all platforms. He doesn't just solve problems — he DESTROYS them. 💀",
-  ],
-  contact: [
-    "Wanna reach the man himself? Here you go:\n\n📧 abhinavsinghyadav17oct@gmail.com\n📱 +91-9935914765\n💼 LinkedIn — look him up\n🐙 GitHub — check his repos\n\nHe's always down for interesting collabs, hackathons, or just nerding out about algorithms. Don't be shy! 😎",
-  ],
-  funny: [
-    "I asked Abhinav for his weakness and he said 'segfaults.' Then he fixed it in O(1). What a legend. 😂",
-    "Fun fact: Abhinav's CGPA (8.96) is higher than most people's sleep hours. Coincidence? I think not. 🧠",
-    "Abhinav doesn't debug code. The code debugs itself out of respect. 🫡",
-  ],
-  fallback: [
-    "Hmm, I'm not 100% sure about that, but I know Abhinav would figure it out in O(log n) time 😂 Try asking about his skills, projects, achievements, or competitive programming!",
-    "That's a bit outside my training data, fam 😅 But ask me about Abhinav's projects, skills, achievements, education, or how to contact him!",
-    "Interesting question! I'm mainly here to hype up Abhinav though 🔥 Try: 'Tell me about his projects' or 'What are his achievements?'",
-  ],
+  greetings: ['Welcome to orbit. Ask about my projects, skills or contests.'],
+  about: [ABOUT.bio],
+  skills: [Object.values(SKILLS).flat().join(', ')],
+  projects: [PROJECTS.slice(0, 3).map(p => p.title + ' — ' + p.bullets[0]).join('\n\n')],
+  achievements: [ACHIEVEMENTS.slice(0, 4).map(a => a.title + ' — ' + a.detail).join('\n')],
+  education: [EDUCATION.map(e => e.institution + ' · ' + e.score).join('\n')],
+  competitive: ['LeetCode Knight (1850+), Codeforces Specialist and CodeChef 3-star. Over 1,000 problems solved.'],
+  contact: [PROFILE.email],
+  funny: ['My favorite kind of space? O(1).'],
+  fallback: ['Try asking about my projects, skills, education or contest results.']
 };
