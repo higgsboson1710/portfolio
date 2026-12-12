@@ -1,120 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Abhinav Singh Yadav | HiggsBosonVerse</title>
-  <meta name="description" content="3D Space Portfolio of Abhinav Singh Yadav — CS Undergrad, Competitive Programmer, and Backend Engineer. Explore the HiggsBosonVerse." />
-  <meta name="keywords" content="Abhinav Singh Yadav, Portfolio, 3D, Three.js, Developer, Competitive Programmer, BIT Mesra, HiggsBoson1710" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06080d">
+  <title>Abhinav Singh Yadav — Higgsboson 1710</title>
+  <meta name="description" content="Abhinav Singh Yadav, computer science at BIT Mesra. Explore my AI agents, search engines, backend systems and open-source work.">
+  <link rel="stylesheet" href="./src/film.css">
 </head>
 <body>
-  <!-- Loading Screen -->
-  <div id="loader">
-    <div class="loader-content">
-      <div class="loader-rings">
-        <div class="ring ring-1"></div>
-        <div class="ring ring-2"></div>
-        <div class="ring ring-3"></div>
+  <div id="space" aria-hidden="true"><div id="fallback"></div></div>
+  <header>
+    <a class="logo" href="#launch" aria-label="Higgsboson 1710 home">
+      <svg width="47" height="42" viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="27" cy="23" r="14"/><ellipse cx="27" cy="23" rx="27" ry="7" transform="rotate(-32 27 23)"/>
+        <path d="M22 16v14m10-14v14M22 23h10" stroke-width="2.5"/><circle cx="45" cy="7" r="2.7" fill="currentColor"/>
+      </svg>
+      <span>Higgsboson<sup>1710</sup></span>
+    </a>
+    <div class="tools">
+      <button id="sound" aria-pressed="false" aria-label="Ambient sound"><i></i><i></i><i></i><i></i><i></i><span>Sound off</span></button>
+      <button class="resume" aria-haspopup="dialog">Résumé <b>↗</b></button>
+      <button id="menu" aria-label="Chapter menu" aria-haspopup="dialog"><span>Menu</span><i></i></button>
+    </div>
+  </header>
+  <main>
+    <section id="launch" data-title="Launch" data-world="Aurelia">
+      <div>
+        <small>Software engineer</small>
+        <h1>Abhinav<br><em>Singh Yadav</em></h1>
+        <p>I build AI agents, search engines and the backend systems that power them.</p>
+        <div class="actions"><a class="cta" href="#origin"><span class="play"></span>Begin journey</a><a href="#work">View projects <b>↗</b></a></div>
       </div>
-      <h1 class="loader-title">HIGGS<span class="accent">BOSON</span>VERSE</h1>
-      <p class="loader-subtitle">Entering the Multiverse...</p>
-      <p class="loader-tagline">Portfolio of Abhinav Singh Yadav</p>
-      <div class="loader-bar">
-        <div class="loader-progress" id="loader-progress"></div>
+    </section>
+    <section id="origin" data-title="Origin" data-world="Caelum">
+      <div>
+        <small>01 &nbsp; / &nbsp; Origin</small>
+        <h2>From Azamgarh<br>to <em>BIT Mesra.</em></h2>
+        <p>I study computer science in Ranchi. Competitive programming got me interested in how algorithms behave under pressure. Now I test those ideas in search, payments and developer tools.</p>
+        <dl>
+          <div><dt>B.Tech · CSE</dt><dd>2024–2028 &nbsp; / &nbsp; 8.94 CGPA</dd></div>
+          <div><dt>Languages</dt><dd>Python, C++, C</dd></div>
+          <div><dt>ML &amp; search</dt><dd>LangGraph, TensorFlow, HNSW</dd></div>
+          <div><dt>Backend</dt><dd>FastAPI, PostgreSQL, Redis, Docker</dd></div>
+        </dl>
+        <a class="next" href="#work">Selected projects ↓</a>
       </div>
-      <p class="loader-percent" id="loader-percent">0%</p>
-    </div>
-  </div>
-
-  <!-- Environment Background (shown when zoomed into planet) -->
-  <div id="env-bg" class="hidden">
-    <img id="env-bg-img" src="" alt="" />
-    <div class="env-overlay"></div>
-    <div class="env-particles" id="env-particles"></div>
-  </div>
-
-  <!-- 3D Canvas Container -->
-  <canvas id="universe-canvas"></canvas>
-
-  <!-- Top Navigation Bar -->
-  <nav id="top-nav" class="hidden">
-    <div class="nav-left">
-      <span class="nav-logo">HB<span class="accent">1710</span></span>
-    </div>
-    <div id="planet-labels"></div>
-  <div id="planet-name-display"></div>
-
-  <!-- Cinematic Transition FX -->
-  <div class="speed-lines" id="speed-lines"></div>
-  <div class="entry-flash" id="entry-flash"></div>
-    <div class="nav-right">
-      <div class="volume-control" id="volume-control">
-        <button class="nav-btn" id="btn-sound" title="Toggle Sound">🔊</button>
-        <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.75" title="Volume" />
+    </section>
+    <section id="work" data-title="Projects" data-world="Vesper">
+      <div>
+        <small>02 &nbsp; / &nbsp; Selected projects</small>
+        <div id="projects"></div>
+        <a class="next" href="#source">Open source ↓</a>
       </div>
-      <button class="nav-btn" id="btn-theme" title="Toggle Theme">🌙</button>
-      <button class="nav-btn" id="btn-chat" title="Open Chat">💬</button>
-    </div>
-  </nav>
-
-  <!-- Back Button (when zoomed into planet) -->
-  <button id="btn-back" class="hidden">
-    <span class="back-arrow">←</span>
-    <span class="back-text">Return to Orbit</span>
-  </button>
-
-  <!-- Planet Labels (positioned via JS) -->
-  <div id="planet-labels"></div>
-
-  <!-- Section Panel (opens when planet is selected) -->
-  <div id="section-panel" class="hidden">
-    <div class="section-panel-inner">
-      <div class="section-header">
-        <h2 class="section-title" id="section-title"></h2>
-        <div class="section-line"></div>
+    </section>
+    <section id="source" data-title="Open source" data-world="Umbra">
+      <div>
+        <small>03 &nbsp; / &nbsp; Open source</small>
+        <h2>Inside <em>cuLA.</em></h2>
+        <p>I co-authored 10 merged commits to move the Lightning Attention kernel to the BHVK memory layout.</p>
+        <p>Changing how the GPU reads data was the key. We used cooperative loads and a shared memory buffer to transpose values before computation.</p>
+        <a class="external" href="https://github.com/inclusionAI/cuLA" target="_blank" rel="noopener">inclusionAI / cuLA ↗</a>
+        <a class="next" href="#record">Achievements ↓</a>
       </div>
-      <div class="section-content" id="section-content"></div>
-    </div>
-  </div>
-
-  <!-- Chatbot -->
-  <div id="chatbot" class="hidden">
-    <div class="chat-header">
-      <div class="chat-avatar">🤖</div>
-      <div class="chat-info">
-        <span class="chat-name">HB-1710 AI</span>
-        <span class="chat-status">Online • Ready to chat</span>
+    </section>
+    <section id="record" data-title="Record" data-world="Solara">
+      <div>
+        <small>04 &nbsp; / &nbsp; Achievements</small>
+        <h2>1,000+ <em>solutions.</em></h2>
+        <p>Across LeetCode, Codeforces and CodeChef.</p>
+        <dl>
+          <div><dt>Amazon ML Summer School ’26</dt><dd>3,000 of 134,000+</dd></div>
+          <div><dt>Goldman Sachs India Hackathon</dt><dd>769 / 16,000+</dd></div>
+          <div><dt>Reply Hack The Code ’25</dt><dd>Global rank 62</dd></div>
+          <div><dt>INSOMNIA · IIT Roorkee</dt><dd>291 / 985 teams</dd></div>
+        </dl>
+        <div class="links">
+          <a href="https://leetcode.com/u/higgsboson1710/">LeetCode · Knight ↗</a>
+          <a href="https://codeforces.com/profile/higgsboson1710">Codeforces · Specialist ↗</a>
+          <a href="https://www.codechef.com/users/higgsboson1710">CodeChef · 3★ ↗</a>
+        </div>
+        <a class="next" href="#contact">Contact ↓</a>
       </div>
-      <button class="chat-close" id="chat-close">✕</button>
-    </div>
-    <div class="chat-messages" id="chat-messages">
-      <div class="chat-msg bot">
-        <div class="msg-bubble">Yo! Welcome to the HiggsBoson1710 Universe 🌌 I'm Abhinav's AI assistant. Ask me anything about him — his skills, projects, achievements, you name it. Let's go! 🚀</div>
+    </section>
+    <section id="contact" data-title="Contact" data-world="Elysium">
+      <div>
+        <small>05 &nbsp; / &nbsp; Contact</small>
+        <h2>Let’s <em>talk.</em></h2>
+        <p>Have a role in mind or a project you’d like to build together? Send me a note.</p>
+        <a class="external" href="mailto:abhinavsinghyadav17oct@gmail.com">abhinavsinghyadav17oct@gmail.com ↗</a>
+        <div class="links"><a href="https://github.com/higgsboson1710">GitHub ↗</a><a href="https://www.linkedin.com/in/abhinav-singh-yadav-7a6424344/">LinkedIn ↗</a></div>
+        <a class="cta" href="./orbit.html">Explore the original universe ↗</a>
       </div>
-    </div>
-    <div class="chat-input-area">
-      <input type="text" id="chat-input" placeholder="Ask me anything..." autocomplete="off" />
-      <button id="chat-send">➤</button>
-    </div>
-  </div>
-
-  <!-- Instruction Hint -->
-  <div id="hint" class="hidden">
-    <p>🖱️ Click a planet to explore • Scroll to zoom • Drag to rotate • Keys 1-7 to jump • Esc to return</p>
-  </div>
-
-  <!-- Achievement Toast -->
-  <div id="achievement-toast" class="hidden">
-    <div class="achieve-icon">🏆</div>
-    <div class="achieve-text">
-      <div class="achieve-title">Achievement Unlocked</div>
-      <div class="achieve-desc" id="achieve-desc">Discovered a new world</div>
-    </div>
-  </div>
-
-  <script type="module" src="/src/main.js"></script>
+    </section>
+  </main>
+  <aside aria-hidden="true"><span>✧</span><output id="world">Aurelia</output></aside>
+  <footer>
+    <span class="counter">00 / 05</span>
+    <nav aria-label="Journey"></nav>
+    <div class="arrows"><button aria-label="Previous chapter">←</button><button aria-label="Next chapter">→</button></div>
+  </footer>
+  <dialog aria-label="Chapter menu"><button aria-label="Close menu">×</button><small>Chapters</small><div></div><a href="./orbit.html">Original universe ↗</a><button id="pause" aria-pressed="false">Pause motion</button></dialog>
+  <dialog id="cv" aria-label="Résumé">
+    <button aria-label="Close résumé">×</button>
+    <button id="print">Print / Save PDF ↓</button>
+    <article></article>
+  </dialog>
+  <script type="module" src="./src/film.js"></script>
 </body>
 </html>

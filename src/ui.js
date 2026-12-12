@@ -94,13 +94,6 @@ const sectionGenerators = {
           <span class="link-value">${CONTACT.email}</span>
         </div>
       </a>
-      <a class="contact-link" href="tel:${CONTACT.phone}">
-        <span class="link-icon">📱</span>
-        <div>
-          <span class="link-label">PHONE</span><br/>
-          <span class="link-value">${CONTACT.phone}</span>
-        </div>
-      </a>
       <a class="contact-link" href="${CONTACT.linkedin}" target="_blank">
         <span class="link-icon">💼</span>
         <div>
