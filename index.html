@@ -91,21 +91,40 @@
         <a class="external" href="mailto:abhinavsinghyadav17oct@gmail.com">abhinavsinghyadav17oct@gmail.com ↗</a>
         <div class="links"><a href="https://github.com/higgsboson1710">GitHub ↗</a><a href="https://www.linkedin.com/in/abhinav-singh-yadav-7a6424344/">LinkedIn ↗</a></div>
         <p id="bonus" role="status"></p>
-        <a class="cta" href="./orbit.html">Explore the original universe ↗</a>
+        <a class="next" href="#launch">Return to launch ↑</a>
       </div>
     </section>
   </main>
-  <aside aria-hidden="true"><span>✧</span><output id="world">Aurelia</output></aside>
+  <button id="inspect" aria-haspopup="dialog" hidden>
+    <svg width="16" height="16" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.4" fill="none" aria-hidden="true">
+      <path d="M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5"/><circle cx="9" cy="9" r="2.7"/>
+    </svg>
+    <span>Explore <span id="world">Aurelia</span></span>
+  </button>
   <footer>
     <span class="counter">00 / 05</span>
     <nav aria-label="Journey"></nav>
     <div class="arrows"><button aria-label="Previous chapter">←</button><button aria-label="Next chapter">→</button></div>
   </footer>
-  <dialog aria-label="Chapter menu"><button aria-label="Close menu">×</button><small>Chapters</small><div></div><a href="./orbit.html">Original universe ↗</a><button id="pause" aria-pressed="false">Pause motion</button></dialog>
+  <dialog aria-label="Chapter menu"><button aria-label="Close menu">×</button><small>Chapters</small><div></div><button id="pause" aria-pressed="false">Pause motion</button></dialog>
   <dialog id="cv" aria-label="Résumé">
     <button aria-label="Close résumé">×</button>
     <button id="print">Print / Save PDF ↓</button>
     <article></article>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="objectName">
+    <button aria-label="Close 3D view">×</button>
+    <div class="stage" tabindex="0" aria-label="Rotate with the arrow keys or drag. Zoom with plus and minus."></div>
+    <article class="caption">
+      <span id="kind"></span>
+      <h2 id="objectName"></h2>
+      <p>Drag to rotate · Scroll or pinch to zoom</p>
+      <div class="lens">
+        <button aria-label="Zoom out">−</button>
+        <button aria-label="Reset view">Reset</button>
+        <button aria-label="Zoom in">+</button>
+      </div>
+    </article>
   </dialog>
   <script type="module" src="./src/film.js"></script>
 </body>
