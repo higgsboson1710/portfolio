@@ -6,8 +6,6 @@ export default defineConfig({
     port: 3000,
     open: false
   },
-  build: {
-    outDir: 'dist',
-    rollupOptions: { input: ['index.html', 'orbit.html'] }
-  }
+  // All scene assets are generated at runtime.
+  publicDir: false
 });

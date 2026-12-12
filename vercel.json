@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/orbit.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/orbit",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}

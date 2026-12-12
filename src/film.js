@@ -12,7 +12,7 @@ const visited = new Set();
 let visitTimer;
 function discover() {
   visited.add(sections[active].id);
-  for (const a of document.querySelectorAll('nav a,dialog div a')) {
+  for (const a of document.querySelectorAll('nav a,dialog[aria-label="Chapter menu"] div a')) {
     a.classList.toggle('visited', visited.has(a.hash.slice(1)));
   }
   const complete = visited.size === sections.length;
@@ -29,7 +29,7 @@ for (const section of sections) {
   link.textContent = section.dataset.title;
   link.setAttribute('aria-label', link.textContent);
   $('nav').append(link);
-  $('dialog div').append(link.cloneNode(true));
+  menu.querySelector('div').append(link.cloneNode(true));
 }
 
 for (const p of PROJECTS.slice(0, 3)) {
@@ -46,9 +46,7 @@ function update() {
   const positions = sections.map(el => el.getBoundingClientRect().top);
   const index = Math.max(0, positions.findLastIndex(y => y <= innerHeight * .5));
   const last = sections.length - 1;
-  const start = Math.max(0, positions.findLastIndex(y => y <= 0));
-  const fraction = start === last ? 0 : Math.max(0, -positions[start] / (positions[start + 1] - positions[start]));
-  scene?.move(paused ? index : start + fraction);
+  scene?.move(index);
   if (active === index) return;
   active = index;
   clearTimeout(visitTimer);
@@ -58,8 +56,9 @@ function update() {
   next.textContent = index === last ? '↑' : '→';
   next.setAttribute('aria-label', index === last ? 'Back to launch' : 'Next chapter');
   $('#world').textContent = sections[index].dataset.world;
+  $('#inspect').setAttribute('aria-label', 'Explore ' + sections[index].dataset.world + ' in 3D');
   $('.counter').textContent = '0' + index + ' / 0' + last;
-  for (const a of document.querySelectorAll('nav a,dialog div a')) {
+  for (const a of document.querySelectorAll('nav a,dialog[aria-label="Chapter menu"] div a')) {
     if (a.hash === '#' + sections[index].id) a.setAttribute('aria-current', 'step');
     else a.removeAttribute('aria-current');
   }
@@ -117,6 +116,7 @@ $('#sound').onclick = async function () {
 
 import('./cosmos.js').then(({ createScene }) => {
   scene = createScene($('#space'));
+  $('#inspect').hidden = false;
   syncMotion();
 }).catch(error => console.warn('Using static sky', error));
 const cv = $('#cv');
@@ -141,3 +141,52 @@ $('.resume').onclick = () => {
 };
 cv.querySelector('button').onclick = () => cv.close();
 $('#print').onclick = () => window.print();
+
+// Use the same canvas in the viewer so the active world keeps its orientation.
+const viewer = $('#viewer');
+const stage = viewer.querySelector('.stage');
+const kinds = ['Ringed gas giant', 'Ocean planet', 'Volcanic planet', 'Black hole', 'Solar corona', 'Ice giant'];
+const pointers = new Map();
+const zoom = factor => scene.zoom(factor);
+$('#inspect').onclick = () => {
+  $('#objectName').textContent = sections[active].dataset.world;
+  $('#kind').textContent = kinds[active];
+  viewer.showModal();
+  scene.focus(true);
+  stage.focus({preventScroll:true});
+};
+viewer.querySelector('button').onclick = () => viewer.close();
+viewer.onclose = () => {pointers.clear(); scene.focus(false);};
+const [minus, reset, plus] = viewer.querySelectorAll('.lens button');
+minus.onclick = () => zoom(1/1.25);
+plus.onclick = () => zoom(1.25);
+reset.onclick = () => scene.reset();
+
+viewer.onkeydown = e => {
+  const keys = {ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};
+  if (Object.hasOwn(keys,e.key)) {
+    e.preventDefault();
+    scene.rotate(...keys[e.key]);
+  }
+  if (!e.ctrlKey && !e.metaKey && ['+','=','-'].includes(e.key)) zoom(e.key==='-' ? .9 : 1.1);
+};
+stage.addEventListener('wheel', e => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  zoom(Math.exp(-Math.max(-200,Math.min(200,e.deltaY))*.0015));
+},{passive:false});
+stage.onpointerdown = e => {
+  stage.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+};
+stage.onlostpointercapture = e => pointers.delete(e.pointerId);
+stage.onpointermove = e => {
+  const prev = pointers.get(e.pointerId);
+  if (!prev) return;
+  const other = [...pointers.values()].find(point => point !== prev);
+  if (other) {
+    const distance = (x,y) => Math.max(5,Math.hypot(x-other[0],y-other[1]));
+    zoom(distance(e.clientX,e.clientY)/distance(...prev));
+  } else scene.rotate((e.clientX-prev[0])*.008,(e.clientY-prev[1])*.008);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+};

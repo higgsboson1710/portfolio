@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { vertexShader, surface, sky, rings, moonSurface } from './worlds.js';
+import { makeStars, makeDebris } from './particles.js';
 
 // One noise texture supplies cloud turbulence, ring bands and distant dust.
 function noiseMap() {
@@ -10,115 +12,47 @@ function noiseMap() {
   map.needsUpdate = true;
   return map;
 }
-const shared = `
-  uniform sampler2D grain;
-  uniform vec3 tint;
-  uniform float time;
-  varying vec3 pos;
-  varying vec3 normalV;
-  float n(vec2 p){return texture2D(grain,p/256.).r;}
-  float cloud(vec2 p){
-    float sum=0., gain=.52;
-    for(int i=0;i<6;i++){
-      sum+=gain*n(p);
-      p=mat2(1.68,1.13,-1.13,1.68)*p+7.1;
-      gain*=.495;
-    }
-    return sum;
-  }
-`;
-const vertexShader = `
-  varying vec3 pos;
-  varying vec3 normalV;
-  void main(){
-    pos=position;
-    normalV=normalMatrix*normal;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-  }
-`;
-const atmosphere = shared + `
-  void main(){
-    vec3 normalEye=normalize(normalV);
-    vec3 sun=normalize(vec3(-.86,.68,-.31));
-    float light=dot(normalEye,sun);
-    float rim=1.-max(0.,normalEye.z);
-    vec2 st=vec2(pos.x+pos.z*.44+time*.016,pos.y);
-    float turbulence=cloud(st*8.+cloud(st*5.)*2.);
-    float latitude=pos.y+.057*(turbulence-.5)+.006*cloud(st*80.);
-    vec2 bands=vec2(st.x,latitude);
-    float vapor=cloud(bands*vec2(4.,48.));
-    float fine=cloud(bands*vec2(31.,340.));
-    float storms=cloud(st*110.);
-    float density=.32*vapor+.33*fine+.23*turbulence+.12*storms;
-    float stripes=.1*sin(latitude*31.+vapor*3.)+.04*sin(latitude*127.);
-    vec3 rock=mix(vec3(.13,.17,.23),tint,clamp(density*2.3-.55+stripes,0.,1.));
-    rock+=.22*(fine-.5)+.09*(storms-.5);
-    float day=smoothstep(-.14,.58,light+.14*(vapor-.5));
-    vec3 dark=vec3(.014,.022,.044)+vec3(.045,.067,.097)*density*pow(rim,1.3);
-    vec3 color=mix(dark,rock*(.25+1.08*max(light,0.)),day);
-    color+=pow(rim,3.)*(tint+.28)*(.05+1.25*smoothstep(-.21,.7,light));
-    color+=pow(rim,12.)*vec3(.32,.43,.58);
-    gl_FragColor=vec4(color,1.);
-  }
-`;
-const rings = shared + `
-  void main(){
-    float r=length(pos.xy);
-    float dust=n(vec2(r*380.,2.))*.42+n(vec2(r*91.,7.))*.35+n(vec2(r*16.,1.))*.23;
-    float alpha=smoothstep(1.15,1.52,r)*(1.-smoothstep(2.07,2.67,r));
-    alpha*=1.-.91*smoothstep(1.86,1.87,r)*(1.-smoothstep(1.91,1.92,r));
-    alpha*=1.-.8*smoothstep(2.16,2.17,r)*(1.-smoothstep(2.19,2.2,r));
-    alpha*=.44+.5*sin(r*19.)*.34+.3*smoothstep(1.62,1.7,r);
-    float shade=smoothstep(-.94,.46,-pos.x*.45+pos.y*.55);
-    vec3 color=mix(vec3(.24,.27,.35),tint+.24,shade)*(.6+dust*.89);
-    gl_FragColor=vec4(color,alpha*(.13+dust*1.28));
-  }
-`;
-const sky = shared + `
-  void main(){
-    vec2 p=pos.xy;
-    float distanceToCenter=length(p);
-    float gas=cloud(p*2.1+cloud(p*1.8)*2.);
-    float wisps=cloud(p*8.+gas*4.);
-    float lane=exp(-abs(p.y-.36*p.x+.42*gas)*1.65);
-    vec3 color=vec3(.015,.024,.044)+vec3(.16,.235,.33)*lane*pow(gas+.17*wisps,3.);
-    color+=(tint+.1)*(.25+.75*wisps)*exp(-abs(distanceToCenter-.97)*3.3)*max(0.,.25+.6*(p.y-p.x));
-    gl_FragColor=vec4(color,1.);
-  }
-`;
 
+// Tilt, inclination, apparent radius, spectral color and rotation rate.
+const shots = [
+  [.39,.235,1,[1,.76,.51],.033],
+  [-.31,.14,.95,[.29,.68,1],.061],
+  [.72,.34,.91,[1,.44,.17],.046],
+  [.22,.13,.76,[.67,.49,1],.052],
+  [.38,.1,.82,[1,.71,.32],.031],
+  [-.36,.42,.94,[.25,.91,.92],.049]
+];
+const clamp = T.MathUtils.clamp;
+const smooth = v => T.MathUtils.smoothstep(v,0,1);
 export function createScene(host) {
   const renderer = new T.WebGLRenderer({alpha:false,antialias:true});
-  const camera = new T.OrthographicCamera(-1,1,1,-1,.1,40);
-  camera.position.z = 10;
-  const scene = new T.Scene();
-  const system = new T.Group();
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.1,80);
+  camera.position.z=25;
+  const scene=new T.Scene();
+  const system=new T.Group();
   scene.add(system);
-  const uniforms = {
-    grain:{value:noiseMap()}, time:{value:0}, tint:{value:new T.Vector3()}
+  const uniforms={
+    grain:{value:noiseMap()}, time:{value:0}, tint:{value:new T.Vector3()},
+    spin:{value:0}, world:{value:0}, warp:{value:0}, travel:{value:0},
+    target:{value:new T.Vector2()}, pixel:{value:.005}
   };
-  function mesh(parent, geometry, fragmentShader, options={}) {
-    const material = new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...options});
-    const object = new T.Mesh(geometry,material);
+  function mesh(parent, geometry, fragmentShader, options={}){
+    const material=new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...options});
+    const object=new T.Mesh(geometry,material);
     parent.add(object);
     return object;
   }
-  const backdrop = mesh(scene,new T.PlaneGeometry(36,36),sky);
-  backdrop.position.z = -9;
-  const sphere = new T.SphereGeometry(1,112,80);
-  const globe = mesh(system,sphere,atmosphere);
-  const belt = mesh(system,new T.RingGeometry(1.15,2.67,384),rings,{
+  const backdrop=mesh(scene,new T.PlaneGeometry(140,140),sky);
+  backdrop.position.z=-15;
+  const sphere=new T.SphereGeometry(1,128,88);
+  const globe=mesh(system,sphere,surface);
+  const belt=mesh(system,new T.RingGeometry(1.15,2.67,384),rings,{
     side:T.DoubleSide,transparent:true,depthWrite:false
   });
-  belt.rotation.x = Math.PI/2;
-  const moon = mesh(scene,sphere,atmosphere);
-  moon.scale.setScalar(.105);
-  const dots = [];
-  for(let i=0;i<5100;i++) dots.push(Math.random()*14-7,Math.random()*10-5,-6+Math.random()*4);
-  const stars = new T.BufferGeometry();
-  stars.setAttribute('position',new T.Float32BufferAttribute(dots,3));
-  const field = new T.Points(stars,new T.PointsMaterial({color:0xe4ebff,size:1.45,sizeAttenuation:false,transparent:true,opacity:.64}));
-  scene.add(field);
+  belt.rotation.x=Math.PI/2;
+  const moon=mesh(scene,new T.SphereGeometry(1,48,32),moonSurface);
+  const debris=makeDebris(system,uniforms,1560);
+  const stars=makeStars(scene,uniforms,8200);
 
   // Short, tapered light trails pass behind the planet in the final chapter.
   const trails = new T.Group();
@@ -130,69 +64,112 @@ export function createScene(host) {
   scene.add(trails);
   let unlocked=false;
 
-  // Chapter keyframes: tilt, ring inclination, apparent radius and spectral color.
-  const shots = [
-    [.39,.235,1,[1,.76,.51]],[-.52,.56,.76,[.46,.82,1]],
-    [.83,.36,1.13,[1,.49,.28]],[-.21,.13,.85,[.71,.59,1]],
-    [.58,.71,.74,[1,.83,.45]],[.18,.26,1,[.38,.87,.91]]
-  ];
-  let progress=0, paused=false, mobile=false, extent=1, width=1, x=0, y=0, last=0;
-  let frame;
-  const aim = new T.Vector2();
+
+  let index=0, destination=0, jump=1, focus=0, viewing=false;
+  let spin=0, pitch=0, zoom=1, paused=false, mobile=false, lost=false;
+  let width=1, height=1, radius=1, last=0, frame=0, started=false;
+  let resolution=1, slowFrames=0;
+  const aim=new T.Vector2(), drift=new T.Vector2();
+
   function render(now) {
-    const dt = Math.min((now-last)/1000,.08);
-    last = now;
-    if(!paused) {
-      uniforms.time.value += dt;
-      x += (aim.x-x)*dt*3;
-      y += (aim.y-y)*dt*3;
-    }
-    const i=Math.floor(progress);
-    const a=shots[i], b=shots[Math.min(i+1,shots.length-1)];
-    const f=T.MathUtils.smoothstep(progress-i,0,1);
-    const mix=(k)=>T.MathUtils.lerp(a[k],b[k],f);
-    uniforms.tint.value.fromArray(a[3]).lerp(new T.Vector3(...b[3]),f);
-    const fly=Math.sin(Math.PI*f);
-    const scale=mix(2)+.34*fly;
-    system.rotation.set(mix(1)+.055*y,0,mix(0)+.045*x,'ZXY');
+    if(lost) return;
+    const dt=paused ? 0 : clamp((now-last)/1000,0,.08);
+    last=now;
+    uniforms.time.value+=dt;
+    const t=uniforms.time.value;
+    drift.lerp(aim,1-Math.exp(-dt*4));
+    focus=paused ? Number(viewing) : T.MathUtils.damp(focus,Number(viewing),6.8,dt);
+    jump=paused ? 1 : Math.min(1,jump+dt*1.32);
+    // Hide the switch of materials at the far end of the jump.
+    if(jump>=.5) index=destination;
+    const pulse=Math.pow(Math.sin(Math.PI*jump),2);
+    const warp=smooth(pulse);
+    uniforms.warp.value=warp;
+    uniforms.travel.value=(uniforms.travel.value+dt*(.006+.83*warp))%1;
+    const shot=shots[index];
+    const [tilt,incline,baseSize,tone,speed]=shot;
+    uniforms.world.value=index;
+    uniforms.tint.value.fromArray(tone);
+    uniforms.spin.value=t*speed+spin;
+    const x=drift.x*(1-focus), y=drift.y*(1-focus);
+    const cx=((mobile ? .045:.24)*width+x*.105)*(1-focus);
+    const cy=(mobile?(index===0 ? .22:.29)*height:0)*(1-focus)+y*.08+focus*height*.045;
+    const inspectionSize=Math.min(width*.34,height*.30);
+    const normalSize=baseSize*(mobile&&index!==0 ? .75:1);
+    const scale=T.MathUtils.lerp(normalSize,inspectionSize*zoom,focus)*(1.-warp*.91);
+    system.position.set(cx,cy,0);
+    system.rotation.set(incline+.105*y+pitch,0,tilt+.13*x+.11*Math.sin(t*.15)+spin*.16,'ZXY');
     system.scale.setScalar(scale);
-    system.position.set((mobile ? .045:.24)*width+x*.05+fly*.19,(mobile ? .22:0)*extent+y*.05,0);
-    globe.rotation.y=uniforms.time.value*.023;
-    backdrop.position.x=system.position.x;
-    backdrop.position.y=system.position.y;
+    globe.rotation.y=t*speed+spin;
+    belt.visible=index===0 || index===5;
+    belt.scale.setScalar(index===5 ? .89:1);
+    debris.visible=index===0 || index===2;
+    debris.rotation.y=t*.058+spin*.65;
+    debris.scale.set(1,index===2?3.6:.44,1);
+    backdrop.position.set(cx,cy,-15);
     backdrop.scale.setScalar(scale);
-    moon.position.set(system.position.x-1.12*scale-x*.075,system.position.y+.85*scale-y*.08,-1.7);
-    field.position.set(-x*.12,-y*.12,0);
-    field.rotation.z=progress*.08+uniforms.time.value*.0009;
-    trails.visible=unlocked && !paused && progress>4.8;
+    // All space layers share the same moving projection center.
+    uniforms.target.value.set(cx-x*.29,cy-y*.29);
+    stars.position.set(-.03*x,-.03*y,0);
+    moon.visible=index===0||index===1||index===5;
+    const phase=t*.044+spin+index*2.7;
+    moon.position.set(cx+scale*(-1.12*Math.cos(phase)+.66*Math.sin(phase))-x*.1,
+      cy+scale*(.85*Math.cos(phase)+.45*Math.sin(phase))-y*.12,
+      1.52*Math.sin(phase)*scale);
+    moon.scale.setScalar(scale*(.094+.026*Math.sin(phase)));
+    trails.visible=unlocked&&!paused&&index===5;
     if(trails.visible) trails.children.forEach((trail,j)=>{
-      const phase=(uniforms.time.value*(.18+.04*(j%5))+j*.618)%1;
-      trail.position.set(width*(.7-phase*1.4),extent*((j*.382)%1-.5)+(.5-phase)*width*.7,-1.8);
+      const phase=(t*(.18+.04*(j%5))+j*.618)%1;
+      trail.position.set(width*(.7-phase*1.4),height*((j*.382)%1-.5)+(.5-phase)*width*.7,-1.8);
     });
     renderer.render(scene,camera);
   }
+  function sizeBuffer(){
+    const w=host.clientWidth,h=host.clientHeight;
+    const budget=mobile ? 960000 : 2100000;
+    const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt(budget/(w*h)))*resolution;
+    uniforms.pixel.value=1/(radius*ratio);
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(w,h,false);
+  }
   function resize(){
     const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h)return;
     mobile=w<=760;
-    const radius=mobile?Math.min(w*.29,h*.148):Math.min(w*.175,h*.294);
-    width=w/radius; extent=h/radius;
-    Object.assign(camera,{left:-width/2,right:width/2,top:extent/2,bottom:-extent/2});
+    radius=mobile?Math.min(w*.29,h*.148):Math.min(w*.175,h*.294);
+    width=w/radius;
+    height=h/radius;
+    Object.assign(camera,{left:-width/2,right:width/2,top:height/2,bottom:-height/2});
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(2100000/(w*h))));
-    renderer.setSize(w,h,false);
+    stars.geometry.setDrawRange(0,mobile?7200:16400);
+    debris.count=mobile?620:1560;
+    sizeBuffer();
     render(performance.now());
   }
   function loop(now){
-    if(paused||document.hidden) return;
-    if(now-last>=32) render(now);
+    if(paused||document.hidden||lost)return;
+    const elapsed=now-last;
+    if(elapsed>=(mobile?31:15)){
+      // Drop resolution only after sustained frame pressure, never on one hitch.
+      slowFrames=elapsed>47?slowFrames+1:Math.max(0,slowFrames-1);
+      if(slowFrames>=28&&resolution>.7){
+        resolution*=.82;
+        sizeBuffer();
+        slowFrames=0;
+      }
+      render(now);
+    }
     frame=requestAnimationFrame(loop);
   }
   function restart(){
     cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(loop);
+    last=performance.now();
+    if(!paused&&!lost&&!document.hidden) frame=requestAnimationFrame(loop);
   }
+  function refresh(){if(paused)render(performance.now());}
+  function reset(){spin=pitch=0;zoom=1;refresh();}
   addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse') aim.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight);
+    if(!paused&&!viewing&&e.pointerType==='mouse') aim.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight);
   });
   addEventListener('resize',resize);
   document.addEventListener('visibilitychange',restart);
@@ -200,11 +177,43 @@ export function createScene(host) {
   host.append(renderer.domElement);
   const fallback=host.firstElementChild;
   fallback.hidden=true;
-  renderer.domElement.addEventListener('webglcontextlost',()=>{renderer.domElement.hidden=true;fallback.hidden=false;});
-  renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.domElement.hidden=false;fallback.hidden=true;resize();});
+  renderer.domElement.addEventListener('webglcontextlost',()=>{
+    lost=true;
+    renderer.domElement.hidden=true;
+    fallback.hidden=false;
+    document.querySelector('#viewer').close();
+    document.querySelector('#inspect').hidden=true;
+    restart();
+  });
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    lost=false;
+    renderer.domElement.hidden=false;
+    fallback.hidden=true;
+    document.querySelector('#inspect').hidden=false;
+    resize();
+    restart();
+  });
   return {
     celebrate(value){unlocked=value;},
-    move(value){progress=value;if(paused) render(performance.now());},
-    pause(value){paused=value;restart();}
+    move(value){
+      if(viewing||value===destination&&started)return;
+      destination=value;
+      jump=paused||!started||value===index?1:0;
+      started=true;
+      if(jump===1)render(performance.now());
+    },
+    pause(value){
+      paused=value;
+      if(paused){jump=1;render(performance.now());}
+      restart();
+    },
+    focus(value){
+      viewing=value;
+      jump=1;
+      reset();
+    },
+    rotate(dx,dy){spin+=dx;pitch=clamp(pitch+dy,-1.48,1.48);refresh();},
+    zoom(factor){zoom=clamp(zoom*factor,.56,2.6);refresh();},
+    reset
   };
 }
