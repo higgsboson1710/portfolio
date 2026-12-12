@@ -120,6 +120,16 @@ export function createScene(host) {
   const field = new T.Points(stars,new T.PointsMaterial({color:0xe4ebff,size:1.45,sizeAttenuation:false,transparent:true,opacity:.64}));
   scene.add(field);
 
+  // Short, tapered light trails pass behind the planet in the final chapter.
+  const trails = new T.Group();
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute([0,0,0, .52,.26,0],3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute([1,.9,.7, 0,0,0],3));
+  const light = new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending});
+  for(let i=0;i<15;i++) trails.add(new T.Line(geometry,light));
+  scene.add(trails);
+  let unlocked=false;
+
   // Chapter keyframes: tilt, ring inclination, apparent radius and spectral color.
   const shots = [
     [.39,.235,1,[1,.76,.51]],[-.52,.56,.76,[.46,.82,1]],
@@ -146,7 +156,7 @@ export function createScene(host) {
     const scale=mix(2)+.34*fly;
     system.rotation.set(mix(1)+.055*y,0,mix(0)+.045*x,'ZXY');
     system.scale.setScalar(scale);
-    system.position.set((mobile?.045:.24)*width+x*.05+fly*.19,(mobile?.22:0)*extent+y*.05,0);
+    system.position.set((mobile ? .045:.24)*width+x*.05+fly*.19,(mobile ? .22:0)*extent+y*.05,0);
     globe.rotation.y=uniforms.time.value*.023;
     backdrop.position.x=system.position.x;
     backdrop.position.y=system.position.y;
@@ -154,6 +164,11 @@ export function createScene(host) {
     moon.position.set(system.position.x-1.12*scale-x*.075,system.position.y+.85*scale-y*.08,-1.7);
     field.position.set(-x*.12,-y*.12,0);
     field.rotation.z=progress*.08+uniforms.time.value*.0009;
+    trails.visible=unlocked && !paused && progress>4.8;
+    if(trails.visible) trails.children.forEach((trail,j)=>{
+      const phase=(uniforms.time.value*(.18+.04*(j%5))+j*.618)%1;
+      trail.position.set(width*(.7-phase*1.4),extent*((j*.382)%1-.5)+(.5-phase)*width*.7,-1.8);
+    });
     renderer.render(scene,camera);
   }
   function resize(){
@@ -188,6 +203,7 @@ export function createScene(host) {
   renderer.domElement.addEventListener('webglcontextlost',()=>{renderer.domElement.hidden=true;fallback.hidden=false;});
   renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.domElement.hidden=false;fallback.hidden=true;resize();});
   return {
+    celebrate(value){unlocked=value;},
     move(value){progress=value;if(paused) render(performance.now());},
     pause(value){paused=value;restart();}
   };

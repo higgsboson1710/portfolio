@@ -8,6 +8,19 @@ const next = $('.arrows button:last-child');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = motion.matches;
 let active = -1;
+const visited = new Set();
+let visitTimer;
+function discover() {
+  visited.add(sections[active].id);
+  for (const a of document.querySelectorAll('nav a,dialog div a')) {
+    a.classList.toggle('visited', visited.has(a.hash.slice(1)));
+  }
+  const complete = visited.size === sections.length;
+  $('#bonus').textContent = !scene || paused ? '' : complete
+    ? '✧ All chapters explored · Meteor shower unlocked'
+    : 'Explore all six chapters for a meteor shower · ' + visited.size + '/6';
+  scene?.celebrate(complete);
+}
 let scene;
 
 for (const section of sections) {
@@ -38,6 +51,9 @@ function update() {
   scene?.move(paused ? index : start + fraction);
   if (active === index) return;
   active = index;
+  clearTimeout(visitTimer);
+  // Skip chapters passed briefly during a direct jump.
+  visitTimer = setTimeout(discover, 400);
   previous.disabled = index === 0;
   next.textContent = index === last ? '↑' : '→';
   next.setAttribute('aria-label', index === last ? 'Back to launch' : 'Next chapter');
@@ -70,6 +86,7 @@ function syncMotion() {
   document.documentElement.style.scrollBehavior = paused ? 'auto' : 'smooth';
   scene?.pause(paused);
   update();
+  if (scene) discover();
 }
 $('#pause').onclick = () => { paused = !paused; syncMotion(); };
 motion.onchange = () => { paused = motion.matches; syncMotion(); };

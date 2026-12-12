@@ -130,3 +130,6 @@ html:has(dialog[open]){overflow:hidden}
   #cv h3{font-size:13pt;color:#282828;margin:12px 0 4px}
   #cv h4,#cv p{color:black;font-size:10pt;line-height:1.35}
 }
+#bonus{font:12px/1.5 monospace;color:var(--gold);margin:0 0 16px}
+nav a.visited:not([aria-current]){border-color:#e3c49e8f}
+dialog div a.visited:after{content:'✧';float:right;color:var(--gold);font-size:18px}
